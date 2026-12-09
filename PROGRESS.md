@@ -1,5 +1,5 @@
 # Progress
-Phase: 3 done, 5 docs done. BLOCKED on Phase 4 (smoke tests): no MongoDB available.
+Phase: 4 smoke tests pass (32 API checks, in-memory MongoDB: `npm run smoke` in server). Next: deploy (needs credentials).
 Done:
 - Phase 1 setup, Phase 2 backend (code only, untested vs DB)
 - Phase 3: all 9 pages; client build passes. Challenges page has no Stitch screen (built from existing tokens)
