@@ -12,7 +12,7 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production'
 const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: IS_PRODUCTION,
-  sameSite: IS_PRODUCTION ? 'none' : 'lax',
+  sameSite: 'lax', // client and api share one origin
 }
 
 const loginLimiter = rateLimit({

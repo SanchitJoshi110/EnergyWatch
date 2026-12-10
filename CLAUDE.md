@@ -39,7 +39,7 @@
 ## 2. Stack (fixed: ask before adding anything)
 - Client: React 19 + Vite (JavaScript), React Router, Tailwind, Recharts, Axios
 - Server: Express, MongoDB Atlas + Mongoose, JWT, bcrypt, node-cron
-- Hosting: Vercel (client), Render (server)
+- Hosting: Render only (one web service: Express serves the built client)
 - Folders: `/client`, `/server`, `/design`
 
 ## 3. Naming
