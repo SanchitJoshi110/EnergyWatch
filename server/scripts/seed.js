@@ -121,7 +121,17 @@ async function main() {
   await Reading.insertMany(readings, { ordered: false })
 
   const recentReadings = await Reading.find({ timestamp: { $gte: addDays(now, -2) }, isSample: true }).sort({ timestamp: 1 })
-  for (const reading of recentReadings) await checkReading(reading)
+  // one floor+resource at a time keeps alerts in order; different floors run in parallel (fast on a remote db)
+  const readingsByFloorAndResource = new Map()
+  for (const reading of recentReadings) {
+    const groupKey = `${reading.floorId}-${reading.resource}`
+    readingsByFloorAndResource.set(groupKey, [...(readingsByFloorAndResource.get(groupKey) || []), reading])
+  }
+  await Promise.all(
+    [...readingsByFloorAndResource.values()].map(async (groupReadings) => {
+      for (const reading of groupReadings) await checkReading(reading)
+    }),
+  )
 
   console.log(`Sample data created: ${readings.length} readings, ${await Alert.countDocuments({ isSample: true })} alerts`)
   console.log(`Logins (password ${SAMPLE_PASSWORD}): admin, warden, resident`)
