@@ -23,7 +23,7 @@ Seed data is flagged `isSample` and covers 2 blocks, 8 floors, 42 days of hourly
 The Express server also serves the built client, so there is one url and no CORS setup.
 1. Create a free MongoDB Atlas cluster, allow access from anywhere (0.0.0.0/0), copy the connection string.
 2. Run the seed once from your machine: `cd server && MONGODB_URI="<atlas string>" npm run seed`.
-3. Push the repo to GitHub. In Render choose New > Blueprint and select the repo (it reads `render.yaml`), or create a Web Service with build `npm install --prefix client && npm run build --prefix client && npm install --prefix server` and start `npm start --prefix server`.
+3. Push the repo to GitHub. In Render choose New > Blueprint and select the repo (it reads `render.yaml`), or create a Web Service with build `npm install --prefix client --include=dev && npm run build --prefix client && npm install --prefix server` and start `npm start --prefix server`.
 4. Set `MONGODB_URI` and `JWT_SECRET` in Render. `NODE_ENV=production` is set by `render.yaml`. Leave `VITE_API_URL` unset.
 - The cron job (alert check every minute) runs inside the server process, so the Render service must stay awake (free instances sleep after 15 minutes idle, so use a paid instance or an uptime ping).
 
