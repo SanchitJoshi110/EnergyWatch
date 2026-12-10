@@ -29,15 +29,3 @@ export const PEAK_BAND_FACTOR = 1.25
 export const PEAK_MIN_DAYS = 3
 export const PEAK_TOP_HOURS_COUNT = 3
 export const PEAK_ALLOWED_PERIOD_DAYS = [7, 14, 30]
-
-export const CHALLENGE_MIN_TARGET_PERCENT = 5
-export const CHALLENGE_MAX_TARGET_PERCENT = 50
-export const CHALLENGE_MIN_DAYS = 7
-export const CHALLENGE_MAX_DAYS = 30
-export const BASELINE_WEEKS = 4
-export const BASELINE_MIN_DAYS = 7
-export const POINTS_TARGET_MET = 10
-export const POINTS_EXCEEDED_BONUS = 5
-export const EXCEEDED_BONUS_MARGIN_PERCENT_POINTS = 5
-
-export const LEADERBOARD_MIN_DATA_PERCENT = 80

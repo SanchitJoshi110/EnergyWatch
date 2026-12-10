@@ -8,10 +8,8 @@ import Block from '../models/Block.js'
 import Floor from '../models/Floor.js'
 import Reading from '../models/Reading.js'
 import Alert from '../models/Alert.js'
-import Challenge from '../models/Challenge.js'
 import { checkReading } from '../services/alertService.js'
-import { createChallenge } from '../services/challengeService.js'
-import { addDays, startOfHour, startOfIstDay, istHourOf, formatIstDay, HOUR_MS } from '../services/istTime.js'
+import { addDays, startOfHour, startOfIstDay, istHourOf, HOUR_MS } from '../services/istTime.js'
 import { BCRYPT_COST } from '../config/usageRules.js'
 
 const SAMPLE_PASSWORD = '1234'
@@ -38,7 +36,7 @@ function createRandom(seedNumber) {
 }
 
 async function clearSampleData() {
-  for (const model of [Reading, Alert, Challenge, User, Floor, Block]) {
+  for (const model of [Reading, Alert, User, Floor, Block]) {
     await model.deleteMany({ isSample: true })
   }
 }
@@ -124,22 +122,6 @@ async function main() {
 
   const recentReadings = await Reading.find({ timestamp: { $gte: addDays(now, -2) }, isSample: true }).sort({ timestamp: 1 })
   for (const reading of recentReadings) await checkReading(reading)
-
-  const wardenA = await User.findOne({ email: 'warden' })
-  const blockAFloorIds = floors.filter(({ block }) => block.code === 'A').map(({ floor }) => floor._id)
-  await createChallenge(
-    {
-      name: 'Switch Off Week',
-      resource: 'electricity',
-      targetPercent: 10,
-      startDate: formatIstDay(now),
-      endDate: formatIstDay(addDays(now, 6)),
-      floorIds: blockAFloorIds,
-      isSample: true,
-    },
-    wardenA,
-    blockAFloorIds,
-  )
 
   console.log(`Sample data created: ${readings.length} readings, ${await Alert.countDocuments({ isSample: true })} alerts`)
   console.log(`Logins (password ${SAMPLE_PASSWORD}): admin, warden, resident`)

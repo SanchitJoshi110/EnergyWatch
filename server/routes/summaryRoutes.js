@@ -1,7 +1,6 @@
 import { Router } from 'express'
 import Floor from '../models/Floor.js'
 import Alert from '../models/Alert.js'
-import Challenge from '../models/Challenge.js'
 import { requireAuth } from '../middleware/auth.js'
 import { resolveFloorIds } from '../services/accessScope.js'
 import { sumReadings, percentChange } from '../services/consumptionQueries.js'
@@ -41,10 +40,7 @@ router.get('/', async (req, res) => {
   const resources = []
   for (const resource of RESOURCES) resources.push(await summariseResource(floorIds, resource, residentCount, now))
   const openAlertCount = await Alert.countDocuments({ floorId: { $in: floorIds }, status: { $ne: 'resolved' } })
-  const activeChallenge = await Challenge.findOne({ floorIds: { $in: floorIds }, status: 'active' }).select(
-    'name resource targetPercent endDate results',
-  )
-  res.json({ residentCount, resources, openAlertCount, activeChallenge })
+  res.json({ residentCount, resources, openAlertCount })
 })
 
 export default router

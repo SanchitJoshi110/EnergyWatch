@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useAuth } from '../context/AuthContext'
-import { fetchAlerts, fetchLeaderboard, fetchSummary, fetchTrends, getErrorMessage } from '../services/energyWatchApi'
+import { fetchAlerts, fetchSummary, fetchTrends, getErrorMessage } from '../services/energyWatchApi'
 import { formatNumber, formatPercentChange } from '../services/numberFormat'
 
 const ELECTRICITY_COLOR = '#1d4ed8'
@@ -15,18 +15,6 @@ const RESOURCE_CARD = {
 // negative change (using less) is good
 function changeBadgeClass(percent) {
   return percent !== null && percent <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
-}
-
-function getChallengeProgress(challenge) {
-  const reductions = challenge.results.map((result) => result.reductionPercent).filter((value) => value != null)
-  if (reductions.length === 0) return { progressPercent: 0, currentReduction: null }
-  const currentReduction = reductions.reduce((sum, value) => sum + value, 0) / reductions.length
-  return { progressPercent: Math.max(0, Math.min(100, (currentReduction / challenge.targetPercent) * 100)), currentReduction }
-}
-
-function getDaysRemaining(challenge) {
-  const lastDayEnd = new Date(challenge.endDate).getTime() + 24 * 60 * 60 * 1000
-  return Math.max(0, Math.ceil((lastDayEnd - Date.now()) / (24 * 60 * 60 * 1000)))
 }
 
 function ResourceCard({ resourceSummary }) {
@@ -64,7 +52,6 @@ export default function DashboardPage() {
   const { scopeParams, isScopeReady } = useOutletContext()
   const [summary, setSummary] = useState(null)
   const [openAlerts, setOpenAlerts] = useState([])
-  const [leaderboardEntries, setLeaderboardEntries] = useState([])
   const [hourlyPoints, setHourlyPoints] = useState([])
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -74,14 +61,12 @@ export default function DashboardPage() {
     Promise.all([
       fetchSummary(scopeParams),
       fetchAlerts({ status: 'open', ...scopeParams }),
-      fetchLeaderboard({ week: 'current', resource: 'electricity' }),
       fetchTrends({ view: 'daily', resource: 'electricity', ...scopeParams }),
       fetchTrends({ view: 'daily', resource: 'water', ...scopeParams }),
     ])
-      .then(([summaryResult, alerts, leaderboard, electricityTrend, waterTrend]) => {
+      .then(([summaryResult, alerts, electricityTrend, waterTrend]) => {
         setSummary(summaryResult)
         setOpenAlerts(alerts)
-        setLeaderboardEntries(leaderboard.entries)
         setHourlyPoints(
           electricityTrend.points.map((point, index) => ({
             hour: `${String(point.hour).padStart(2, '0')}:00`,
@@ -102,11 +87,6 @@ export default function DashboardPage() {
   }
   if (!summary) return <div className="text-on-surface-variant">Loading dashboard...</div>
 
-  const rankedEntries = leaderboardEntries.filter((entry) => entry.rank !== null)
-  const ownEntry = rankedEntries.find((entry) => entry.floorId === user.floor?._id)
-  const topThreeEntries = rankedEntries.slice(0, 3)
-  const activeChallenge = summary.activeChallenge
-  const challengeProgress = activeChallenge ? getChallengeProgress(activeChallenge) : null
   const firstAlert = openAlerts[0]
 
   return (
@@ -136,8 +116,8 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col justify-between lg:col-span-2">
+      <div className="grid grid-cols-1 gap-space-lg">
+        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-space-md">
               <h2 className="text-title-lg font-title-lg text-on-background flex items-center gap-2">
@@ -174,78 +154,11 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-space-md">
-              <h2 className="text-title-lg font-title-lg text-on-background flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">emoji_events</span> Challenges
-              </h2>
-            </div>
-            {activeChallenge ? (
-              <>
-                <div className="text-label-lg font-label-lg text-on-background">{activeChallenge.name}</div>
-                <p className="text-body-sm text-on-surface-variant mt-1">Target: reduce {activeChallenge.resource} use by {activeChallenge.targetPercent}%.</p>
-                <div className="mt-space-lg">
-                  <div className="flex justify-between text-label-md font-label-md mb-1">
-                    <span className="text-on-surface-variant">Progress</span>
-                    <span className="font-bold text-primary tabular-nums">{formatNumber(challengeProgress.progressPercent, 0)}% of target</span>
-                  </div>
-                  <div className="w-full bg-surface-container-high h-3 rounded-full overflow-hidden">
-                    <div className="bg-primary-container h-full rounded-full" style={{ width: `${challengeProgress.progressPercent}%` }}></div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <p className="text-body-md text-on-surface-variant">No active challenge right now.</p>
-            )}
-          </div>
-          <div className="mt-space-lg pt-space-md border-t border-outline-variant flex items-center justify-between">
-            <span className="text-body-sm text-on-surface-variant">{activeChallenge ? `${getDaysRemaining(activeChallenge)} days remaining` : ' '}</span>
-            <Link className="text-label-md font-label-md text-primary font-semibold" to="/challenges">All challenges</Link>
-          </div>
-        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-space-md">
-              <h2 className="text-title-lg font-title-lg text-on-background flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">leaderboard</span> Floor Ranking
-              </h2>
-              <span className="text-label-sm font-label-sm text-on-surface-variant">Out of {rankedEntries.length} floors</span>
-            </div>
-            <div className="bg-surface-container-low p-space-md rounded-xl border border-outline-variant text-center my-space-md">
-              <div className="text-label-sm font-label-sm text-on-surface-variant uppercase">Your Floor Standing</div>
-              <div className="text-headline-lg font-headline-lg text-primary my-1">
-                {ownEntry ? `#${ownEntry.rank}` : '-'} <span className="text-title-md font-title-md text-on-surface-variant font-normal">Place</span>
-              </div>
-              <div className="text-body-sm text-tertiary font-medium">
-                {ownEntry ? `${formatNumber(ownEntry.reductionPercent)}% reduction vs baseline` : 'Not ranked this week'}
-              </div>
-            </div>
-            <div className="space-y-2 mt-space-md">
-              {topThreeEntries.map((entry) => {
-                const isOwnFloor = entry.floorId === user.floor?._id
-                return (
-                  <div key={entry.floorId} className={`flex items-center justify-between text-body-md py-1.5 border-b border-outline-variant/60 ${isOwnFloor ? 'bg-primary-fixed/30 px-2 rounded' : ''}`}>
-                    <span className={`flex items-center gap-2 ${isOwnFloor ? 'font-bold text-primary' : 'font-medium'}`}>
-                      <span className="w-5 text-center">{entry.rank}</span> {entry.floorLabel}{isOwnFloor ? ' (You)' : ''}
-                    </span>
-                    <span className={`tabular-nums ${isOwnFloor ? 'font-bold text-primary' : 'text-on-surface-variant'}`}>{formatNumber(entry.perCapitaUsage)} kWh/day</span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-          <div className="mt-space-lg pt-space-md border-t border-outline-variant">
-            <Link className="text-primary font-medium text-label-lg hover:underline flex items-center justify-center gap-1" to="/leaderboard">
-              Full Leaderboard Breakdown <span className="material-symbols-outlined text-sm">arrow_forward</span>
-            </Link>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-space-lg">
 
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col justify-between lg:col-span-2">
+        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
               <div>

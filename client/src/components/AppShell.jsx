@@ -9,8 +9,6 @@ const NAV_ITEMS = [
   { path: '/trends', label: 'Trends', icon: 'trending_up' },
   { path: '/peak-hours', label: 'Peak Hours', icon: 'schedule' },
   { path: '/alerts', label: 'Alerts', icon: 'warning' },
-  { path: '/challenges', label: 'Challenges', icon: 'emoji_events' },
-  { path: '/leaderboard', label: 'Leaderboard', icon: 'leaderboard' },
   { path: '/readings', label: 'Readings', icon: 'speed', roles: ['warden'] },
   { path: '/admin', label: 'Administration', icon: 'admin_panel_settings', roles: ['admin'] },
 ]

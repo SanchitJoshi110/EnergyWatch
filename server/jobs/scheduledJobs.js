@@ -1,10 +1,6 @@
 import cron from 'node-cron'
 import Reading from '../models/Reading.js'
 import { checkReading } from '../services/alertService.js'
-import { evaluateAllChallenges } from '../services/challengeService.js'
-import { storeLeaderboard } from '../services/leaderboardService.js'
-import { addDays, startOfIstWeek } from '../services/istTime.js'
-import { RESOURCES } from '../config/usageRules.js'
 
 const UNCHECKED_BATCH_SIZE = 500
 const CRON_OPTIONS = { timezone: 'Asia/Kolkata' }
@@ -40,13 +36,6 @@ export async function checkUncheckedReadings() {
   if (checkedIds.length) await Reading.updateMany({ _id: { $in: checkedIds } }, { isAlertChecked: true })
 }
 
-async function refreshWeeklyLeaderboards() {
-  const finishedWeekStart = addDays(startOfIstWeek(new Date()), -7)
-  for (const resource of RESOURCES) await storeLeaderboard(finishedWeekStart, resource)
-}
-
 export function startScheduledJobs() {
   scheduleSafely('alert-check', '* * * * *', checkUncheckedReadings) // every minute
-  scheduleSafely('challenge-evaluation', '10 0 * * *', evaluateAllChallenges) // nightly 00:10 IST
-  scheduleSafely('leaderboard-refresh', '30 0 * * 1', refreshWeeklyLeaderboards) // Monday 00:30 IST
 }

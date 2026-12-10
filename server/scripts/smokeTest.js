@@ -102,14 +102,6 @@ try {
   const huge = await call('POST', '/readings', wardenCookie, { ...reading, hour: 7, value: 9999999 })
   check('extreme value needs confirmation', huge.status === 409, `${huge.status} ${JSON.stringify(huge.body)}`)
 
-  const challenges = await call('GET', '/challenges', residentCookie)
-  check('challenges list', challenges.status === 200 && challenges.body.length >= 1, JSON.stringify(challenges.body).slice(0, 200))
-  const challengeId = challenges.body?.[0]?._id
-  const join = await call('POST', `/challenges/${challengeId}/join`, residentCookie)
-  check('resident joins challenge', join.status === 200 || join.status === 201, `${join.status} ${JSON.stringify(join.body)}`)
-
-  const leaderboard = await call('GET', '/leaderboard?week=current&resource=electricity', residentCookie)
-  check('leaderboard', leaderboard.status === 200 && Array.isArray(leaderboard.body.entries), JSON.stringify(leaderboard.body).slice(0, 200))
   const settings = await call('GET', '/settings', adminCookie)
   check('admin settings', settings.status === 200, settings.status)
   const settingsForbidden = await call('GET', '/settings', residentCookie)

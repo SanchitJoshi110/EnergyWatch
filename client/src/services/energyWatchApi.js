@@ -37,10 +37,6 @@ export const fetchAlerts = (params) => getBody(api.get('/alerts', { params }))
 export const acknowledgeAlert = (id) => getBody(api.patch(`/alerts/${id}/acknowledge`))
 export const resolveAlert = (id, note) => getBody(api.patch(`/alerts/${id}/resolve`, { note }))
 
-export const fetchChallenges = (params) => getBody(api.get('/challenges', { params }))
-export const createChallenge = (body) => getBody(api.post('/challenges', body))
-export const joinChallenge = (id) => getBody(api.post(`/challenges/${id}/join`))
-export const fetchLeaderboard = (params) => getBody(api.get('/leaderboard', { params }))
 
 export const submitReading = (body) => getBody(api.post('/readings', body))
 export const uploadReadingsCsv = (file, isConfirmed) => {

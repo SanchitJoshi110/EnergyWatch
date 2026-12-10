@@ -6,7 +6,7 @@ import { getErrorMessage } from '../services/energyWatchApi'
 const FEATURE_ROWS = [
   { icon: 'trending_up', text: 'Live usage trends across floors and blocks' },
   { icon: 'notifications_active', text: 'Abnormal usage alerts and anomaly detection' },
-  { icon: 'emoji_events', text: 'Floor saving challenges and leaderboard' },
+  { icon: 'schedule', text: 'Peak hour detection and hourly usage heatmaps' },
 ]
 const INPUT_CLASS = 'w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant rounded-lg font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all'
 

@@ -8,8 +8,6 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const TrendsPage = lazy(() => import('./pages/TrendsPage'))
 const PeakHoursPage = lazy(() => import('./pages/PeakHoursPage'))
 const AlertsPage = lazy(() => import('./pages/AlertsPage'))
-const ChallengesPage = lazy(() => import('./pages/ChallengesPage'))
-const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'))
 const ReadingsPage = lazy(() => import('./pages/ReadingsPage'))
 const AdministrationPage = lazy(() => import('./pages/AdministrationPage'))
 
@@ -31,8 +29,6 @@ export default function App() {
           <Route path="trends" element={<TrendsPage />} />
           <Route path="peak-hours" element={<PeakHoursPage />} />
           <Route path="alerts" element={<AlertsPage />} />
-          <Route path="challenges" element={<ChallengesPage />} />
-          <Route path="leaderboard" element={<LeaderboardPage />} />
           <Route path="readings" element={<RequireRole roles={['warden']}><ReadingsPage /></RequireRole>} />
           <Route path="admin" element={<RequireRole roles={['admin']}><AdministrationPage /></RequireRole>} />
         </Route>

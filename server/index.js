@@ -14,8 +14,6 @@ import trendRoutes from './routes/trendRoutes.js'
 import summaryRoutes from './routes/summaryRoutes.js'
 import peakHourRoutes from './routes/peakHourRoutes.js'
 import alertRoutes from './routes/alertRoutes.js'
-import challengeRoutes from './routes/challengeRoutes.js'
-import leaderboardRoutes from './routes/leaderboardRoutes.js'
 
 const app = express()
 app.set('trust proxy', 1)
@@ -37,8 +35,6 @@ app.use('/api/trends', trendRoutes)
 app.use('/api/summary', summaryRoutes)
 app.use('/api/peak-hours', peakHourRoutes)
 app.use('/api/alerts', alertRoutes)
-app.use('/api/challenges', challengeRoutes)
-app.use('/api/leaderboard', leaderboardRoutes)
 app.use(errorHandler)
 
 await mongoose.connect(process.env.MONGODB_URI)

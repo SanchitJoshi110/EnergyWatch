@@ -8,7 +8,7 @@ Hostel electricity and water usage dashboard (INT252). React 19 + Vite client, E
 3. `cd client && cp .env.example .env`, set `VITE_API_URL` (for example `http://localhost:5000/api`), then `npm install && npm run dev`.
 
 Seed logins (password `1234`): `admin`, `warden`, `resident`.
-Seed data is flagged `isSample` and covers 2 blocks, 8 floors, 42 days of hourly readings, planted anomalies and one challenge.
+Seed data is flagged `isSample` and covers 2 blocks, 8 floors, 42 days of hourly readings and planted anomalies.
 
 ## Environment variables
 | Where | Name | Purpose |
@@ -22,7 +22,7 @@ Seed data is flagged `isSample` and covers 2 blocks, 8 floors, 42 days of hourly
 ## Deploy
 - Server on Render: root `server`, build `npm install`, start `npm start`; set the server variables above. Cookies are cross-site, so `CLIENT_URL` must be the exact Vercel origin and both sites must use https.
 - Client on Vercel: root `client`, framework Vite; set `VITE_API_URL`. Add a rewrite of all paths to `/index.html` so React Router deep links work.
-- Cron jobs (alert check every minute, challenge evaluation 00:10 IST, leaderboard Monday 00:30 IST) run inside the server process, so the Render service must stay awake (paid instance or an uptime ping).
+- The cron job (alert check every minute) runs inside the server process, so the Render service must stay awake (paid instance or an uptime ping).
 
 ## Notes
 - Times are stored in UTC and shown in IST.
