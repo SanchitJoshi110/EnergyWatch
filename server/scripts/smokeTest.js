@@ -24,7 +24,7 @@ async function call(method, path, cookie, body) {
 }
 
 async function login(email) {
-  const result = await call('POST', '/auth/login', null, { email, password: 'Password@123' })
+  const result = await call('POST', '/auth/login', null, { email, password: '1234' })
   return result.cookie
 }
 
@@ -42,12 +42,12 @@ for (let attempt = 0; attempt < 30; attempt += 1) {
 try {
   const noCookie = await call('GET', '/summary')
   check('unauthenticated is 401', noCookie.status === 401, noCookie.status)
-  const badLogin = await call('POST', '/auth/login', null, { email: 'admin@energywatch.test', password: 'wrong' })
+  const badLogin = await call('POST', '/auth/login', null, { email: 'admin', password: 'wrong' })
   check('bad password is 401', badLogin.status === 401, badLogin.status)
 
-  const adminCookie = await login('admin@energywatch.test')
-  const wardenCookie = await login('warden.a@energywatch.test')
-  const residentCookie = await login('resident.a1@energywatch.test')
+  const adminCookie = await login('admin')
+  const wardenCookie = await login('warden')
+  const residentCookie = await login('resident')
   check('three logins give cookies', Boolean(adminCookie && wardenCookie && residentCookie))
 
   const blocks = await call('GET', '/blocks', adminCookie)

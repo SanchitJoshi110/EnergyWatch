@@ -7,7 +7,7 @@ Hostel electricity and water usage dashboard (INT252). React 19 + Vite client, E
 2. `npm install && npm run seed` (add `-- --clear` to remove old sample data first), then `npm run dev`.
 3. `cd client && cp .env.example .env`, set `VITE_API_URL` (for example `http://localhost:5000/api`), then `npm install && npm run dev`.
 
-Seed logins (password `Password@123`): `admin@energywatch.test`, `warden.a@energywatch.test`, `resident.a1@energywatch.test`.
+Seed logins (password `1234`): `admin`, `warden`, `resident`.
 Seed data is flagged `isSample` and covers 2 blocks, 8 floors, 42 days of hourly readings, planted anomalies and one challenge.
 
 ## Environment variables

@@ -14,7 +14,7 @@ import { createChallenge } from '../services/challengeService.js'
 import { addDays, startOfHour, startOfIstDay, istHourOf, formatIstDay, HOUR_MS } from '../services/istTime.js'
 import { BCRYPT_COST } from '../config/usageRules.js'
 
-const SAMPLE_PASSWORD = 'Password@123'
+const SAMPLE_PASSWORD = '1234'
 const HISTORY_DAYS = 42
 const BLOCK_CODES = ['A', 'B']
 const FLOOR_COUNT_PER_BLOCK = 4
@@ -46,18 +46,18 @@ async function clearSampleData() {
 async function createStructure() {
   const passwordHash = await bcrypt.hash(SAMPLE_PASSWORD, BCRYPT_COST)
   const sampleUser = (name, email, role, extra = {}) => ({ name, email, passwordHash, role, isSample: true, ...extra })
-  await User.create(sampleUser('Sample Admin', 'admin@energywatch.test', 'admin'))
+  await User.create(sampleUser('Sample Admin', 'admin', 'admin'))
 
   const floors = []
   for (const [blockIndex, code] of BLOCK_CODES.entries()) {
     const block = await Block.create({ code, name: `Block ${code}`, isSample: true })
-    await User.create(sampleUser(`Warden ${code}`, `warden.${code.toLowerCase()}@energywatch.test`, 'warden', { blockIds: [block._id] }))
+    await User.create(sampleUser(`Warden ${code}`, (code === 'A' ? 'warden' : `warden.${code.toLowerCase()}`), 'warden', { blockIds: [block._id] }))
     for (let floorNo = 1; floorNo <= FLOOR_COUNT_PER_BLOCK; floorNo += 1) {
       const residentCount = 24 + blockIndex * 4 + floorNo * 2
       const floor = await Floor.create({ blockId: block._id, floorNo, residentCount, isSample: true })
       floors.push({ floor, block })
       await User.create(
-        sampleUser(`Resident ${code}${floorNo}`, `resident.${code.toLowerCase()}${floorNo}@energywatch.test`, 'resident', { floorId: floor._id }),
+        sampleUser(`Resident ${code}${floorNo}`, (code === 'A' && floorNo === 1 ? 'resident' : `resident.${code.toLowerCase()}${floorNo}`), 'resident', { floorId: floor._id }),
       )
     }
   }
@@ -125,7 +125,7 @@ async function main() {
   const recentReadings = await Reading.find({ timestamp: { $gte: addDays(now, -2) }, isSample: true }).sort({ timestamp: 1 })
   for (const reading of recentReadings) await checkReading(reading)
 
-  const wardenA = await User.findOne({ email: 'warden.a@energywatch.test' })
+  const wardenA = await User.findOne({ email: 'warden' })
   const blockAFloorIds = floors.filter(({ block }) => block.code === 'A').map(({ floor }) => floor._id)
   await createChallenge(
     {
@@ -142,7 +142,7 @@ async function main() {
   )
 
   console.log(`Sample data created: ${readings.length} readings, ${await Alert.countDocuments({ isSample: true })} alerts`)
-  console.log(`Logins (password ${SAMPLE_PASSWORD}): admin@energywatch.test, warden.a@energywatch.test, resident.a1@energywatch.test`)
+  console.log(`Logins (password ${SAMPLE_PASSWORD}): admin, warden, resident`)
   return mongoose.disconnect()
 }
 

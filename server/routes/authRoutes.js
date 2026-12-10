@@ -41,7 +41,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       ? await User.findOne({ email: email.toLowerCase().trim() })
       : null
   const isPasswordCorrect = user && user.isActive && (await bcrypt.compare(password, user.passwordHash))
-  if (!isPasswordCorrect) throw new HttpError(401, 'Invalid email or password')
+  if (!isPasswordCorrect) throw new HttpError(401, 'Invalid username or password')
 
   const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET, {
     expiresIn: `${JWT_EXPIRY_HOURS}h`,
